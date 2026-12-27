@@ -691,14 +691,7 @@
     html[data-shape="sharp"] .btn, html[data-shape="sharp"] .input, html[data-shape="sharp"] select, html[data-shape="sharp"] textarea, html[data-shape="sharp"] .chip { border-radius: 6px; }
     html[data-shape="soft"] .btn, html[data-shape="soft"] .chip { border-radius: 999px; }
     html[data-shape="soft"] .input, html[data-shape="soft"] select, html[data-shape="soft"] textarea { border-radius: 18px; }
-    #micFab { position:relative; inset:auto; flex:none; width:54px; height:54px; border-radius:50%; border:1px solid rgba(255,224,154,.62); background:var(--accent); color:#111; font-size:24px; box-shadow:var(--shadow); z-index:92; }
-    .quick-actions-dock{position:fixed;z-index:92;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;direction:rtl;align-items:center;justify-content:center;gap:13px;padding:7px 10px;border-radius:30px;background:rgba(12,10,7,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:pan-y;max-width:calc(100vw - 20px)}
-    .quick-action-btn{position:relative;flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,224,154,.72);color:#241708;background:linear-gradient(145deg,#fff0c4,#e6a52e 52%,#8e5510);box-shadow:inset 0 2px 3px rgba(255,255,255,.78),inset 0 -5px 8px rgba(68,35,0,.42),0 8px 20px rgba(0,0,0,.48);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-    .quick-action-btn:active{cursor:grabbing;filter:brightness(1.08)}.quick-action-btn .ic{filter:drop-shadow(0 1px 1px rgba(255,255,255,.5))}
-    .add-debt-fab{background:linear-gradient(145deg,#fff0c4,#f0a51b 52%,#8e4e08)}
-    .quick-action-btn.dragging{z-index:100;outline:2px solid #ffe09a;box-shadow:0 14px 28px rgba(0,0,0,.6)}
-    .quick-action-btn.is-hidden{display:none!important}
-    @media(max-width:380px){.quick-actions-dock{gap:9px;padding:6px 8px}.quick-action-btn,#micFab{width:49px;height:49px}}
+    #micFab { position: fixed; bottom: 88px; left: 14px; width: 54px; height: 54px; border-radius: 50%; border: none; background: var(--accent); color: #111; font-size: 24px; box-shadow: var(--shadow); z-index: 30; }
     .vbars { display: flex; gap: 5px; justify-content: center; align-items: flex-end; height: 46px; margin: 8px 0; }
     .vbars span { width: 6px; height: 10px; border-radius: 4px; background: var(--accent); animation: vb 1s ease-in-out infinite; }
     .vbars span:nth-child(2n) { animation-delay: .18s; } .vbars span:nth-child(3n) { animation-delay: .36s; } .vbars span:nth-child(5n) { animation-delay: .5s; }
@@ -824,31 +817,17 @@
     .sections-fab{position:fixed;z-index:91;width:62px;height:62px;border-radius:22px;border:1px solid rgba(255,224,154,.72);display:grid;place-items:center;color:#211707;background:linear-gradient(145deg,color-mix(in srgb,var(--fab-color,#d99a25) 35%,#fff5d8),var(--fab-color,#d99a25) 48%,color-mix(in srgb,var(--fab-color,#d99a25) 55%,#171008));box-shadow:inset 0 2px 3px rgba(255,255,255,.78),inset 0 -5px 8px rgba(68,35,0,.42),0 9px 22px rgba(0,0,0,.48),0 0 0 4px rgba(226,171,65,.12);cursor:pointer;transition:transform .2s,filter .2s}
     .sections-fab:active{transform:scale(.92)}.sections-fab .ic{filter:drop-shadow(0 1px 1px rgba(255,255,255,.5))}
     .sections-fab[data-size="small"]{width:52px;height:52px;border-radius:18px}.sections-fab[data-size="large"]{width:72px;height:72px;border-radius:25px}
-    .sections-fab{position:relative;inset:auto;left:auto;right:auto;top:auto;bottom:auto;transform:none!important;flex:none}
+    .sections-fab[data-position="bottom-center"]{bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+    .sections-fab[data-position="bottom-right"]{bottom:calc(18px + env(safe-area-inset-bottom));right:18px}.sections-fab[data-position="bottom-left"]{bottom:calc(18px + env(safe-area-inset-bottom));left:18px}
+    .sections-fab[data-position="top-center"]{top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%)}.sections-fab[data-position="top-right"]{top:calc(18px + env(safe-area-inset-top));right:18px}.sections-fab[data-position="top-left"]{top:calc(18px + env(safe-area-inset-top));left:18px}
     .sections-menu-backdrop{position:fixed;inset:0;z-index:89;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-    .sections-menu{--menu-color:#d99a25;--menu-alpha:.88;--menu-blur:18px;--menu-scale:1;position:fixed;z-index:90;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translateX(-50%) scale(var(--menu-scale));transform-origin:bottom center;width:min(520px,calc(100vw - 28px));padding:15px;border-radius:25px;border:1px solid color-mix(in srgb,var(--menu-color) 58%,white 12%);background:color-mix(in srgb,var(--menu-color) 9%,rgba(17,14,10,var(--menu-alpha)));backdrop-filter:blur(var(--menu-blur));-webkit-backdrop-filter:blur(var(--menu-blur));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.4),0 18px 45px rgba(0,0,0,.58);animation:sectionsRise .24s cubic-bezier(.2,.8,.2,1) both}
-    .sections-menu[data-style="luxury"]{background:linear-gradient(145deg,rgba(48,35,13,var(--menu-alpha)),rgba(12,10,7,var(--menu-alpha)));border-color:rgba(255,211,111,.72)}.sections-menu[data-style="compact"]{width:min(390px,calc(100vw - 34px));padding:10px;border-radius:19px}
-    .sections-menu[data-layout="rise"]{width:min(330px,calc(100vw - 34px));padding:13px 14px;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);transform-origin:bottom center}
-    .sections-menu[data-layout="rise"][data-position="bottom-right"]{left:auto;right:18px;transform:none}.sections-menu[data-layout="rise"][data-position="bottom-left"]{left:18px;transform:none}
-    .sections-menu[data-layout="center"]{top:50%;bottom:auto;transform:translate(-50%,-50%);transform-origin:center;max-height:80vh;overflow:auto}
-    .sections-menu[data-layout="side"]{top:50%;bottom:auto;left:auto;right:14px;transform:translateY(-50%);width:min(300px,calc(100vw - 28px));max-height:82vh;overflow:auto}
-    .sections-menu[data-layout="horizontal"]{width:min(94vw,680px);bottom:calc(90px + env(safe-area-inset-bottom));padding:12px}
-    .sections-menu[data-position^="top"]{top:calc(90px + env(safe-area-inset-top));bottom:auto;transform:translateX(-50%)}
-    .sections-menu-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 12px;color:#ffe5ad;font-weight:900;font-size:14px;text-shadow:0 2px 4px #000}
-    .sections-menu-brand img{width:38px;height:38px;object-fit:cover;border-radius:50%;border:2px solid rgba(255,211,111,.9);box-shadow:0 3px 10px rgba(0,0,0,.5)}
-    .sections-menu-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px;color:#f8dfaa;font-size:14px}.sections-menu-close{width:32px;height:32px;border-radius:11px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:23px;line-height:1;cursor:pointer}
-    .sections-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-    .sections-menu[data-layout="rise"] .sections-menu-grid{grid-template-columns:1fr;gap:7px;max-height:min(62vh,520px);overflow:auto;overscroll-behavior:contain}
-    .sections-menu[data-layout="side"] .sections-menu-grid{grid-template-columns:1fr;gap:7px}
-    .sections-menu[data-layout="horizontal"] .sections-menu-grid{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
-    .section-link{min-width:0;min-height:82px;border:1px solid rgba(239,199,119,.28);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(0,0,0,.22));color:#eee0bd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 12px rgba(0,0,0,.22);cursor:pointer;transition:transform .16s,border-color .16s,background .16s}
-    .sections-menu[data-layout="rise"] .section-link,.sections-menu[data-layout="side"] .section-link{min-height:48px;flex-direction:row;justify-content:flex-start;padding:8px 13px;gap:13px;border-radius:14px}.sections-menu[data-layout="horizontal"] .section-link{min-width:88px;min-height:70px;padding:8px}
-    .sections-menu[data-layout="rise"] .section-link .ic,.sections-menu[data-layout="side"] .section-link .ic{width:25px;height:25px}
-    .sections-menu[data-item-size="compact"] .section-link{min-height:42px;padding:6px 10px;font-size:10px}.sections-menu[data-item-size="large"] .section-link{min-height:60px;padding:11px 15px}.sections-menu[data-layout="grid"][data-item-size="large"] .section-link{min-height:96px}
-    .section-link:active{transform:scale(.96)}.section-link.active{border-color:var(--menu-color,#e2ad43);background:linear-gradient(145deg,rgba(240,180,64,.3),rgba(91,54,10,.42));color:#ffe09a;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(240,180,64,.15),0 7px 16px rgba(0,0,0,.3)}.section-link .ic{filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}.section-link b{font-size:11px;font-weight:800;text-align:center;line-height:1.35}
-    @keyframes sectionsRise{from{opacity:0;transform:translate(-50%,18px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+    .sections-menu{--menu-color:#d99a25;--menu-alpha:.88;--menu-blur:18px;position:fixed;z-index:90;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 145px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;padding:12px 13px 14px;border-radius:25px;border:1px solid color-mix(in srgb,var(--menu-color) 58%,white 12%);background:rgba(17,14,10,var(--menu-alpha));background:color-mix(in srgb,var(--menu-color) 9%,rgba(17,14,10,var(--menu-alpha)));backdrop-filter:blur(var(--menu-blur));-webkit-backdrop-filter:blur(var(--menu-blur));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.4),0 18px 45px rgba(0,0,0,.58);animation:sectionsPop .22s cubic-bezier(.2,.8,.2,1) both;scrollbar-width:thin}
+    .sections-menu[data-position^="top"]{top:calc(82px + env(safe-area-inset-top));bottom:auto;max-height:calc(100dvh - 145px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}.sections-menu[data-style="luxury"]{background:linear-gradient(145deg,rgba(48,35,13,var(--menu-alpha)),rgba(12,10,7,var(--menu-alpha)));border-color:rgba(255,211,111,.72)}.sections-menu[data-style="compact"]{width:min(390px,calc(100vw - 34px));padding:10px;border-radius:19px}
+    .sections-menu-head{position:sticky;top:-12px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-12px -2px 10px;padding:10px 2px 9px;color:#f8dfaa;font-size:15px;background:linear-gradient(180deg,rgba(20,16,11,.98),rgba(20,16,11,.88));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,220,150,.14)}.sections-menu-close{flex:0 0 38px;width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;font-size:26px;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25);touch-action:manipulation}
+    .sections-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.section-link{min-width:0;min-height:82px;border:1px solid rgba(239,199,119,.28);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(0,0,0,.22));color:#eee0bd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 12px rgba(0,0,0,.22);cursor:pointer;transition:transform .16s,border-color .16s,background .16s}.section-link:active{transform:scale(.96)}.section-link.active{border-color:var(--menu-color,#e2ad43);background:linear-gradient(145deg,rgba(240,180,64,.3),rgba(91,54,10,.42));color:#ffe09a;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(240,180,64,.15),0 7px 16px rgba(0,0,0,.3)}.section-link .ic{filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}.section-link b{font-size:11px;font-weight:800;text-align:center;line-height:1.35}
+    @keyframes sectionsPop{from{opacity:0;transform:translate(-50%,12px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
     .nav-custom-panel .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nav-custom-panel input[type=color]{height:44px;padding:5px}.nav-custom-panel input[type=range]{accent-color:var(--accent)}
-    @media(max-width:380px){.sections-menu-grid{gap:7px}.section-link{min-height:74px;border-radius:14px}.sections-menu{padding:11px}.sections-fab{width:56px;height:56px}.sections-menu[data-layout="rise"]{width:min(300px,calc(100vw - 28px))}}
+    @media(max-width:380px){.sections-menu-grid{gap:7px}.section-link{min-height:74px;border-radius:14px}.sections-menu{padding:11px}.sections-fab{width:56px;height:56px}}
     @media(prefers-reduced-motion:reduce){.sections-menu,.sections-fab,.section-link{animation:none;transition:none}}
 
   </style>
@@ -1172,15 +1151,12 @@
         <h2><span data-ic="chart" data-s="22"></span> تخصيص قائمة الأقسام العائمة</h2>
         <p class="finance-note">بدل القوائم السفلية، افتح كل أقسام البرنامج من زر واحد. يمكنك تغيير شكل القائمة ومكانها ولونها وشفافيتها.</p>
         <div class="form-grid">
-          <div class="form-group"><label for="navMenuLayout">طريقة عرض الأقسام</label><select id="navMenuLayout" class="input"><option value="rise">قائمة رأسية تصعد من الزر (في المنتصف)</option><option value="center">قائمة في منتصف الشاشة</option><option value="side">قائمة جانبية</option><option value="grid">شبكة بطاقات</option><option value="horizontal">شريط أفقي</option></select></div>
-          <div class="form-group"><label for="navMenuStyle">الخامة والشكل</label><select id="navMenuStyle" class="input"><option value="glass">زجاجية شفافة (Glass)</option><option value="luxury">ذهبي فاخر</option><option value="compact">مضغوطة</option></select></div>
-          <div class="form-group"><label for="navMenuPosition">موضع ظهور القائمة حول أزرار الاختصار</label><select id="navMenuPosition" class="input"><option value="bottom-center">أسفل المنتصف</option><option value="bottom-right">أسفل اليمين</option><option value="bottom-left">أسفل اليسار</option><option value="top-center">أعلى المنتصف</option><option value="top-right">أعلى اليمين</option><option value="top-left">أعلى اليسار</option></select></div>
-          <div class="form-group"><label for="navMenuSize">حجم زر الفتح</label><select id="navMenuSize" class="input"><option value="small">صغير</option><option value="normal">متوسط</option><option value="large">كبير</option></select></div>
-          <div class="form-group"><label for="navMenuItemSize">حجم عناصر القائمة</label><select id="navMenuItemSize" class="input"><option value="compact">صغير</option><option value="normal">متوسط</option><option value="large">كبير</option></select></div>
-          <div class="form-group"><label for="navMenuColor">لون القائمة والزر</label><input id="navMenuColor" type="color" class="input" value="#d99a25" /></div>
-          <div class="form-group"><label for="navMenuOpacity">شفافية الخلفية: <b id="navMenuOpacityValue">88%</b></label><input id="navMenuOpacity" type="range" min="35" max="98" value="88" class="input" /></div>
-          <div class="form-group"><label for="navMenuBlur">قوة البلور: <b id="navMenuBlurValue">18</b></label><input id="navMenuBlur" type="range" min="0" max="35" value="18" class="input" /></div>
-          <div class="form-group"><label for="navMenuScale">حجم مساحة القائمة: <b id="navMenuScaleValue">100%</b></label><input id="navMenuScale" type="range" min="75" max="125" value="100" class="input" /></div>
+          <div class="form-group"><label for="navMenuStyle">شكل القائمة</label><select id="navMenuStyle" class="input"><option value="glass">زجاجية شفافة (Glass)</option><option value="luxury">ذهبي فاخر</option><option value="compact">قائمة مدمجة</option></select></div>
+          <div class="form-group"><label for="navMenuPosition">مكان زر القائمة</label><select id="navMenuPosition" class="input"><option value="bottom-center">أسفل المنتصف</option><option value="bottom-right">أسفل اليمين</option><option value="bottom-left">أسفل اليسار</option><option value="top-center">أعلى المنتصف</option><option value="top-right">أعلى اليمين</option><option value="top-left">أعلى اليسار</option></select></div>
+          <div class="form-group"><label for="navMenuColor">لون القائمة</label><input id="navMenuColor" type="color" class="input" value="#d99a25" /></div>
+          <div class="form-group"><label for="navMenuOpacity">شفافية الخلفية: <b id="navMenuOpacityValue">88%</b></label><input id="navMenuOpacity" type="range" min="45" max="98" value="88" class="input" /></div>
+          <div class="form-group"><label for="navMenuBlur">قوة البلور: <b id="navMenuBlurValue">18</b></label><input id="navMenuBlur" type="range" min="0" max="30" value="18" class="input" /></div>
+          <div class="form-group"><label for="navMenuSize">حجم الزر</label><select id="navMenuSize" class="input"><option value="small">صغير</option><option value="normal">متوسط</option><option value="large">كبير</option></select></div>
         </div>
         <button type="button" id="saveNavMenuBtn" class="btn btn-primary" style="width:100%">حفظ شكل قائمة الأقسام</button>
       </div>
@@ -1259,22 +1235,19 @@
       </div>
     </section>
 
-    <button type="button" id="addDebtNavTrigger" class="hidden" data-tab="tabAdd" aria-hidden="true" tabindex="-1"></button>
-    <!-- شريط الإجراءات العائم: إضافة الدين يمين القائمة والميكروفون يسارها -->
-    <div id="quickActionsDock" class="quick-actions-dock" dir="rtl" aria-label="اختصارات البرنامج">
-      <button type="button" id="addDebtFab" class="quick-action-btn add-debt-fab" title="إضافة دين" aria-label="إضافة دين"><span data-ic="addw" data-s="25"></span></button>
-      <button type="button" id="sectionsFab" class="sections-fab" aria-label="فتح الأقسام" aria-expanded="false" title="الأقسام"><span data-ic="chart" data-s="28"></span></button>
-      <button type="button" id="micFab" class="quick-action-btn mic-quick-fab" title="أمر صوتي" aria-label="الأوامر الصوتية"></button>
-    </div>
-    <div id="sectionsMenuBackdrop" class="sections-menu-backdrop hidden"></div>
+    <button type="button" id="micFab" title="أمر صوتي"></button>
+
+    <!-- زر واحد لفتح قائمة الأقسام الزجاجية -->
+    <button type="button" id="sectionsFab" class="sections-fab" aria-label="فتح الأقسام" aria-expanded="false" title="الأقسام"><span data-ic="chart" data-s="28"></span></button>
+    <div id="sectionsMenuBackdrop" class="sections-menu-backdrop hidden" onclick="closeSectionsMenu()"></div>
     <nav id="sectionsMenu" class="sections-menu hidden" aria-label="أقسام البرنامج">
-      <div class="sections-menu-brand"><img src="assets/brand-store-logo.png" alt="شعار براند ستور"><strong>براند ستور</strong></div>
-      <div class="sections-menu-head"><strong>أقسام البرنامج</strong><button type="button" id="closeSectionsMenu" class="sections-menu-close" aria-label="إغلاق">×</button></div>
+      <div class="sections-menu-head"><strong>أقسام براند ستور</strong><button type="button" id="closeSectionsMenu" class="sections-menu-close" aria-label="إغلاق القائمة" title="إغلاق القائمة" onclick="closeSectionsMenu()">×</button></div>
       <div class="sections-menu-grid">
         <button type="button" class="section-link active" data-tab="tabHome"><span data-ic="home" data-s="24"></span><b>الرئيسية</b></button>
         <button type="button" class="section-link" data-tab="tabLedger"><span data-ic="book" data-s="24"></span><b>اليومية</b></button>
         <button type="button" class="section-link" data-tab="tabWallets"><span data-ic="wallet" data-s="24"></span><b>المحافظ</b></button>
         <button type="button" class="section-link" data-tab="tabExpenses"><span data-ic="receipt" data-s="24"></span><b>المصروفات</b></button>
+        <button type="button" class="section-link" data-tab="tabAdd"><span data-ic="addw" data-s="24"></span><b>إضافة دين</b></button>
         <button type="button" class="section-link" data-tab="tabBackup"><span data-ic="cloud" data-s="24"></span><b>النسخ الاحتياطي</b></button>
         <button type="button" class="section-link" data-tab="tabSettings"><span data-ic="gear" data-s="24"></span><b>الإعدادات</b></button>
       </div>
@@ -1315,7 +1288,7 @@
         shape: 'round',
         depth: 'mid',
         anim: 'off',
-        navMenu: { layout: 'rise', style: 'glass', color: '#d99a25', opacity: 88, blur: 18, position: 'bottom-center', size: 'normal', itemSize: 'normal', scale: 100 }
+        navMenu: { style: 'glass', color: '#d99a25', opacity: 88, blur: 18, position: 'bottom-center', size: 'normal' }
       },
       security: {
         username: 'admin',
@@ -1495,9 +1468,8 @@
         authLogo.innerHTML = `<img src="${state.branding.logoDataUrl}" alt="Logo" />`;
         headLogo.innerHTML = `<img src="${state.branding.logoDataUrl}" alt="Logo" />`;
       } else {
-        const defaultLogo = '<img src="assets/brand-store-logo.png" alt="شعار براند ستور" />';
-        authLogo.innerHTML = defaultLogo;
-        headLogo.innerHTML = defaultLogo;
+        authLogo.textContent = initials;
+        headLogo.textContent = initials;
       }
 
       document.querySelectorAll('[data-mode]').forEach(btn => {
@@ -2474,8 +2446,12 @@
       b.innerHTML = ic('mic', Math.round(sz * 0.52), 'D') + (c.shape === 'pill' ? ' اسأل' : '');
       b.style.background = { accent: 'var(--accent)', green: '#10b981', blue: '#3b82f6', red: '#ef4444', dark: '#1f2937' }[c.color] || 'var(--accent)';
       b.style.color = c.color === 'dark' ? '#fff' : '#111';
-      ['left', 'right', 'top', 'bottom', 'transform', 'position'].forEach(k => { b.style[k] = ''; });
-      b.style.position = 'relative';
+      ['left', 'right', 'top', 'bottom', 'transform'].forEach(k => { b.style[k] = ''; });
+      if (c.pos === 'bl') { b.style.left = '14px'; b.style.bottom = '104px'; }
+      else if (c.pos === 'br') { b.style.right = '14px'; b.style.bottom = '104px'; }
+      else if (c.pos === 'bc') { b.style.left = '50%'; b.style.transform = 'translateX(-50%)'; b.style.bottom = '104px'; }
+      else if (c.pos === 'ml') { b.style.left = '14px'; b.style.top = '50%'; }
+      else if (c.pos === 'mr') { b.style.right = '14px'; b.style.top = '50%'; }
     }
 
     const DEF_REP = { phone: '00201020242976', dir: 'in', minDays: 0, max: 15, incPhone: false, daily: false, time: '09:00', tpl: 'تقرير المتأخرين — {المتجر}\nالتاريخ: {التاريخ}\nعدد المتأخرين: {العدد}\nإجمالي المتأخر: {الإجمالي}\n\n{القائمة}' };
@@ -2936,23 +2912,22 @@
     });
 
     function navMenuConfig(){
-      const d={layout:'rise',style:'glass',color:'#d99a25',opacity:88,blur:18,position:'bottom-center',size:'normal',itemSize:'normal',scale:100};
+      const d={style:'glass',color:'#d99a25',opacity:88,blur:18,position:'bottom-center',size:'normal'};
       return {...d,...(state.appearance.navMenu||{})};
     }
     function applyNavMenu(){
       const c=navMenuConfig(),fab=document.getElementById('sectionsFab'),menu=document.getElementById('sectionsMenu');
       if(!fab||!menu)return;
       fab.dataset.position=c.position;fab.dataset.size=c.size;fab.style.setProperty('--fab-color',c.color);
-      menu.dataset.position=c.position;menu.dataset.style=c.style;menu.dataset.layout=c.layout||'rise';menu.dataset.itemSize=c.itemSize||'normal';
+      menu.dataset.position=c.position;menu.dataset.style=c.style;
       menu.style.setProperty('--menu-color',c.color);
-      menu.style.setProperty('--menu-alpha',String(Math.max(35,Math.min(98,Number(c.opacity)||88))/100));
-      menu.style.setProperty('--menu-blur',(Math.max(0,Math.min(35,Number(c.blur)||0)))+'px');
-      menu.style.setProperty('--menu-scale',String(Math.max(75,Math.min(125,Number(c.scale)||100))/100));
+      menu.style.setProperty('--menu-alpha',String(Math.max(45,Math.min(98,Number(c.opacity)||88))/100));
+      menu.style.setProperty('--menu-blur',(Math.max(0,Math.min(30,Number(c.blur)||0)))+'px');
+      const colorInput=document.getElementById('navMenuColor');if(colorInput)colorInput.value=c.color;
       const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=String(v)};
-      set('navMenuLayout',c.layout);set('navMenuStyle',c.style);set('navMenuPosition',c.position);set('navMenuOpacity',c.opacity);set('navMenuBlur',c.blur);set('navMenuSize',c.size);set('navMenuItemSize',c.itemSize);set('navMenuScale',c.scale);
-      const ov=document.getElementById('navMenuOpacityValue'),bv=document.getElementById('navMenuBlurValue'),sv=document.getElementById('navMenuScaleValue');if(ov)ov.textContent=c.opacity+'%';if(bv)bv.textContent=c.blur;if(sv)sv.textContent=c.scale+'%';
+      set('navMenuStyle',c.style);set('navMenuPosition',c.position);set('navMenuOpacity',c.opacity);set('navMenuBlur',c.blur);set('navMenuSize',c.size);
+      const ov=document.getElementById('navMenuOpacityValue'),bv=document.getElementById('navMenuBlurValue');if(ov)ov.textContent=c.opacity+'%';if(bv)bv.textContent=c.blur;
     }
-
     function closeSectionsMenu(){
       document.getElementById('sectionsMenu').classList.add('hidden');document.getElementById('sectionsMenuBackdrop').classList.add('hidden');document.getElementById('sectionsFab').setAttribute('aria-expanded','false');
     }
@@ -3300,38 +3275,22 @@
     hydrateIcons(); decoratePanels(); setupAccordions();
     document.querySelectorAll('.swatch-btn[data-shape]').forEach(b => b.addEventListener('click', () => { state.appearance.shape = b.dataset.shape; saveState(); applyAppearanceAndBranding(); }));
 
-    // سحب وإفلات اختصارات الإضافة والقائمة والميكروفون (يدعم اللمس والماوس)
-    function initQuickActionDrag(){
-      const dock=document.getElementById('quickActionsDock');
-      const buttons=[...dock.querySelectorAll('#addDebtFab,#sectionsFab,#micFab')];
-      const key='bs_quick_action_offsets_v1';
-      let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(_){}
-      buttons.forEach(btn=>{const o=saved[btn.id];if(o&&Number.isFinite(o.x)&&Number.isFinite(o.y))btn.style.transform=`translate(${o.x}px,${o.y}px)`;});
-      buttons.forEach(btn=>{let startX=0,startY=0,baseX=0,baseY=0,moved=false,pointerId=null;
-        btn.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;const m=(btn.style.transform||'').match(/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/);baseX=m?Number(m[1]):0;baseY=m?Number(m[2]):0;moved=false;btn.setPointerCapture?.(pointerId);});
-        btn.addEventListener('pointermove',e=>{if(pointerId!==e.pointerId)return;const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)+Math.abs(dy)>7)moved=true;if(moved){btn.classList.add('dragging');const x=Math.max(-innerWidth/2,Math.min(innerWidth/2,baseX+dx)),y=Math.max(-innerHeight/2,Math.min(innerHeight/2,baseY+dy));btn.style.transform=`translate(${x}px,${y}px)`;}});
-        const finish=e=>{if(pointerId!==e.pointerId)return;pointerId=null;btn.classList.remove('dragging');if(moved){const m=(btn.style.transform||'').match(/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/);if(m){saved[btn.id]={x:Number(m[1]),y:Number(m[2])};localStorage.setItem(key,JSON.stringify(saved));}btn.dataset.justDragged='1';setTimeout(()=>delete btn.dataset.justDragged,260);}};
-        btn.addEventListener('pointerup',finish);btn.addEventListener('pointercancel',finish);
-      });
-    }
-    initQuickActionDrag();
-    document.getElementById('addDebtFab').addEventListener('click',()=>{if(document.getElementById('addDebtFab').dataset.justDragged)return;document.getElementById('addDebtNavTrigger').click();});
-    document.getElementById('sectionsFab').addEventListener('click',()=>{if(document.getElementById('sectionsFab').dataset.justDragged)return;toggleSectionsMenu();});
+    document.getElementById('sectionsFab').addEventListener('click',()=>toggleSectionsMenu());
     document.getElementById('closeSectionsMenu').addEventListener('click',closeSectionsMenu);
     document.getElementById('sectionsMenuBackdrop').addEventListener('click',closeSectionsMenu);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSectionsMenu()});
-    ['navMenuLayout','navMenuStyle','navMenuPosition','navMenuColor','navMenuOpacity','navMenuBlur','navMenuSize','navMenuItemSize','navMenuScale'].forEach(id=>{
+    ['navMenuStyle','navMenuPosition','navMenuColor','navMenuOpacity','navMenuBlur','navMenuSize'].forEach(id=>{
       const el=document.getElementById(id);if(!el)return;
       el.addEventListener('input',()=>{
-        const c=navMenuConfig();c.layout=document.getElementById('navMenuLayout').value;c.style=document.getElementById('navMenuStyle').value;c.position=document.getElementById('navMenuPosition').value;c.color=document.getElementById('navMenuColor').value;c.opacity=Number(document.getElementById('navMenuOpacity').value);c.blur=Number(document.getElementById('navMenuBlur').value);c.size=document.getElementById('navMenuSize').value;c.itemSize=document.getElementById('navMenuItemSize').value;c.scale=Number(document.getElementById('navMenuScale').value);
+        const c=navMenuConfig();c.style=document.getElementById('navMenuStyle').value;c.position=document.getElementById('navMenuPosition').value;c.color=document.getElementById('navMenuColor').value;c.opacity=Number(document.getElementById('navMenuOpacity').value);c.blur=Number(document.getElementById('navMenuBlur').value);c.size=document.getElementById('navMenuSize').value;
         state.appearance.navMenu=c;applyNavMenu();
       });
     });
     document.getElementById('saveNavMenuBtn').addEventListener('click',()=>{
-      const c=navMenuConfig();c.layout=document.getElementById('navMenuLayout').value;c.style=document.getElementById('navMenuStyle').value;c.position=document.getElementById('navMenuPosition').value;c.color=document.getElementById('navMenuColor').value;c.opacity=Number(document.getElementById('navMenuOpacity').value);c.blur=Number(document.getElementById('navMenuBlur').value);c.size=document.getElementById('navMenuSize').value;c.itemSize=document.getElementById('navMenuItemSize').value;c.scale=Number(document.getElementById('navMenuScale').value);
+      const c=navMenuConfig();c.style=document.getElementById('navMenuStyle').value;c.position=document.getElementById('navMenuPosition').value;c.color=document.getElementById('navMenuColor').value;c.opacity=Number(document.getElementById('navMenuOpacity').value);c.blur=Number(document.getElementById('navMenuBlur').value);c.size=document.getElementById('navMenuSize').value;
       state.appearance.navMenu=c;saveState();applyNavMenu();showToast('تم حفظ شكل قائمة الأقسام');
     });
-    document.getElementById('micFab').addEventListener('click',()=>{if(document.getElementById('micFab').dataset.justDragged)return;openVoice();});
+    document.getElementById('micFab').addEventListener('click', openVoice);
     document.getElementById('collectedBox').addEventListener('click', openCollectedList);
     document.getElementById('saveWaBtn').addEventListener('click', () => {
       state.waReminder = document.getElementById('setWaRemind').value.trim() || undefined;
