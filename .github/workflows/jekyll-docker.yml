@@ -1,0 +1,8 @@
+name: Legacy Jekyll workflow (disabled)
+on:
+  workflow_dispatch:
+jobs:
+  retired:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "This legacy Jekyll workflow is disabled. Use Build APK instead."
