@@ -1159,6 +1159,7 @@
           <div class="form-group"><label for="navMenuSize">حجم الزر</label><select id="navMenuSize" class="input"><option value="small">صغير</option><option value="normal">متوسط</option><option value="large">كبير</option></select></div>
           <div class="form-group"><label for="navMenuLayout">تخطيط قائمة الأقسام</label><select id="navMenuLayout" class="input"><option value="grid">شبكة بطاقات</option><option value="list">قائمة رأسية</option></select></div>
           <div class="form-group"><label for="navMenuItemSize">حجم عناصر القائمة</label><select id="navMenuItemSize" class="input"><option value="compact">صغير</option><option value="normal" selected>متوسط</option><option value="large">كبير</option></select></div>
+          <div class="form-group"><label for="navMenuScale">مقياس القائمة</label><select id="navMenuScale" class="input"><option value="90">أصغر</option><option value="100" selected>عادي</option><option value="110">أكبر</option><option value="120">كبير جدًا</option></select></div>
         </div>
         <button type="button" id="saveNavMenuBtn" class="btn btn-primary" style="width:100%">حفظ شكل قائمة الأقسام</button>
       </div>
@@ -2914,20 +2915,20 @@
     });
 
     function navMenuConfig(){
-      const d={style:'glass',color:'#d99a25',opacity:88,blur:18,position:'bottom-center',size:'normal',layout:'grid'};
+      const d={style:'glass',color:'#d99a25',opacity:88,blur:18,position:'bottom-center',size:'normal',layout:'grid',itemSize:'normal',scale:100};
       return {...d,...(state.appearance.navMenu||{})};
     }
     function applyNavMenu(){
       const c=navMenuConfig(),fab=document.getElementById('sectionsFab'),menu=document.getElementById('sectionsMenu');
       if(!fab||!menu)return;
       fab.dataset.position=c.position;fab.dataset.size=c.size;fab.style.setProperty('--fab-color',c.color);
-      menu.dataset.position=c.position;menu.dataset.style=c.style;menu.dataset.layout=c.layout||'grid';menu.dataset.itemSize=c.itemSize||'normal';
+      menu.dataset.position=c.position;menu.dataset.style=c.style;menu.dataset.layout=c.layout||'grid';menu.dataset.itemSize=c.itemSize||'normal';menu.dataset.scale=String(c.scale||100);menu.style.setProperty('--menu-scale',String((Number(c.scale)||100)/100));
       menu.style.setProperty('--menu-color',c.color);
       menu.style.setProperty('--menu-alpha',String(Math.max(45,Math.min(98,Number(c.opacity)||88))/100));
       menu.style.setProperty('--menu-blur',(Math.max(0,Math.min(30,Number(c.blur)||0)))+'px');
       const colorInput=document.getElementById('navMenuColor');if(colorInput)colorInput.value=c.color;
       const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=String(v)};
-      set('navMenuStyle',c.style);set('navMenuPosition',c.position);set('navMenuOpacity',c.opacity);set('navMenuBlur',c.blur);set('navMenuSize',c.size);set('navMenuLayout',c.layout||'grid');set('navMenuItemSize',c.itemSize||'normal');
+      set('navMenuStyle',c.style);set('navMenuPosition',c.position);set('navMenuOpacity',c.opacity);set('navMenuBlur',c.blur);set('navMenuSize',c.size);set('navMenuLayout',c.layout||'grid');set('navMenuItemSize',c.itemSize||'normal');set('navMenuScale',c.scale||100);
       const ov=document.getElementById('navMenuOpacityValue'),bv=document.getElementById('navMenuBlurValue');if(ov)ov.textContent=c.opacity+'%';if(bv)bv.textContent=c.blur;
     }
     function closeSectionsMenu(){
@@ -3281,15 +3282,15 @@
     document.getElementById('closeSectionsMenu').addEventListener('click',closeSectionsMenu);
     document.getElementById('sectionsMenuBackdrop').addEventListener('click',closeSectionsMenu);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSectionsMenu()});
-    ['navMenuStyle','navMenuPosition','navMenuColor','navMenuOpacity','navMenuBlur','navMenuSize','navMenuLayout','navMenuItemSize'].forEach(id=>{
+    ['navMenuStyle','navMenuPosition','navMenuColor','navMenuOpacity','navMenuBlur','navMenuSize','navMenuLayout','navMenuItemSize','navMenuScale'].forEach(id=>{
       const el=document.getElementById(id);if(!el)return;
       el.addEventListener('input',()=>{
-        const c=navMenuConfig();c.style=document.getElementById('navMenuStyle').value;c.position=document.getElementById('navMenuPosition').value;c.color=document.getElementById('navMenuColor').value;c.opacity=Number(document.getElementById('navMenuOpacity').value);c.blur=Number(document.getElementById('navMenuBlur').value);c.size=document.getElementById('navMenuSize').value;c.layout=document.getElementById('navMenuLayout').value;c.itemSize=document.getElementById('navMenuItemSize').value;
+        const c=navMenuConfig();c.style=document.getElementById('navMenuStyle').value;c.position=document.getElementById('navMenuPosition').value;c.color=document.getElementById('navMenuColor').value;c.opacity=Number(document.getElementById('navMenuOpacity').value);c.blur=Number(document.getElementById('navMenuBlur').value);c.size=document.getElementById('navMenuSize').value;c.layout=document.getElementById('navMenuLayout').value;c.itemSize=document.getElementById('navMenuItemSize').value;c.scale=Number(document.getElementById('navMenuScale').value)||100;
         state.appearance.navMenu=c;applyNavMenu();
       });
     });
     document.getElementById('saveNavMenuBtn').addEventListener('click',()=>{
-      const c=navMenuConfig();c.style=document.getElementById('navMenuStyle').value;c.position=document.getElementById('navMenuPosition').value;c.color=document.getElementById('navMenuColor').value;c.opacity=Number(document.getElementById('navMenuOpacity').value);c.blur=Number(document.getElementById('navMenuBlur').value);c.size=document.getElementById('navMenuSize').value;c.layout=document.getElementById('navMenuLayout').value;c.itemSize=document.getElementById('navMenuItemSize').value;
+      const c=navMenuConfig();c.style=document.getElementById('navMenuStyle').value;c.position=document.getElementById('navMenuPosition').value;c.color=document.getElementById('navMenuColor').value;c.opacity=Number(document.getElementById('navMenuOpacity').value);c.blur=Number(document.getElementById('navMenuBlur').value);c.size=document.getElementById('navMenuSize').value;c.layout=document.getElementById('navMenuLayout').value;c.itemSize=document.getElementById('navMenuItemSize').value;c.scale=Number(document.getElementById('navMenuScale').value)||100;
       state.appearance.navMenu=c;saveState();applyNavMenu();showToast('تم حفظ شكل قائمة الأقسام');
     });
     document.getElementById('micFab').addEventListener('click', openVoice);
