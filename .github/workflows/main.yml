@@ -1,0 +1,85 @@
+
+name: Brand Store Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Brand Store APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Prepare Android Project
+        run: |
+          npx cap sync android
+
+      - name: Copy Android Resources
+        run: |
+          if [ -d android-res ]; then
+            cp -R android-res/. android/app/src/main/res/
+          else
+            echo "ERROR: android-res folder is missing"
+            exit 1
+          fi
+
+      - name: Prepare Gradle
+        run: |
+          chmod +x android/gradlew
+
+      - name: Build Signed Release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p android/keystore
+
+          echo "$KEYSTORE_BASE64" | base64 --decode \
+            > android/keystore/release.keystore
+
+          cd android
+
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=keystore/release.keystore \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Brand-Store-V1.0.4-Build-5
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
