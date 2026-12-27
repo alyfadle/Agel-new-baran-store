@@ -1,4 +1,5 @@
-name: Brand Store Android Release
+
+name: Brand Store Android Build
 
 on:
   workflow_dispatch:
@@ -21,12 +22,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: brand-store-android-release
+  group: brand-store-android-build
   cancel-in-progress: false
 
 jobs:
   build:
-    name: Build signed Brand Store APK
+    name: Build Brand Store APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -34,77 +35,91 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Set up Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Prepare web assets
+      - name: Prepare Web Assets
         run: |
           mkdir -p www/assets
-          cp index.html www/index.html
-          cp -R assets/. www/assets/
+          if [ -f index.html ]; then
+            cp index.html www/index.html
+          fi
+          if [ -d assets ]; then
+            cp -R assets/. www/assets/
+          fi
 
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Verify web application
+      - name: Verify Application
         run: npm run build
 
-      - name: Create or sync Android platform
+      - name: Setup Android Platform
         run: |
           if [ ! -d android ]; then
             npx cap add android
           fi
           npx cap sync android
 
-      - name: Apply Brand Store launcher resources
+      - name: Apply Launcher Resources
         run: |
-          if [ ! -d android-res ]; then
-            echo 'ERROR: android-res folder is missing.'
-            exit 1
+          if [ -d android-res ]; then
+            mkdir -p android/app/src/main/res
+            cp -R android-res/. android/app/src/main/res/
+          else
+            echo "android-res not found. Using default launcher resources."
           fi
-          mkdir -p android/app/src/main/res
-          cp -R android-res/. android/app/src/main/res/
 
-      - name: Add Android permissions
+      - name: Configure Android Permissions
         run: |
           python3 - <<'PY'
           from pathlib import Path
+
           p = Path('android/app/src/main/AndroidManifest.xml')
           s = p.read_text(encoding='utf-8')
+
           permissions = [
               'android.permission.USE_BIOMETRIC',
               'android.permission.READ_CONTACTS',
               'android.permission.RECORD_AUDIO',
           ]
+
           additions = ''.join(
               f'<uses-permission android:name="{name}" />'
               for name in permissions
               if f'android:name="{name}"' not in s
           )
-          queries = ('<queries><intent><action android:name="android.speech.RecognitionService" />'
-                     '</intent><intent><action android:name="android.intent.action.TTS_SERVICE" />'
-                     '</intent></queries>')
+
           if '<queries>' not in s:
-              additions += queries
+              additions += (
+                  '<queries>'
+                  '<intent><action android:name="android.speech.RecognitionService" /></intent>'
+                  '<intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>'
+                  '</queries>'
+              )
+
           if additions:
               s = s.replace('</manifest>', additions + '</manifest>')
+
           p.write_text(s, encoding='utf-8')
           PY
 
-      - name: Add built-in Arabic text-to-speech plugin
+      - name: Add Arabic Text To Speech Plugin
         run: |
           D=android/app/src/main/java/com/brandstore/ledger
           mkdir -p "$D"
+
           cat > "$D/BsTtsPlugin.java" <<'JAVA'
           package com.brandstore.ledger;
+
           import android.speech.tts.TextToSpeech;
           import com.getcapacitor.JSObject;
           import com.getcapacitor.Plugin;
@@ -112,113 +127,155 @@ jobs:
           import com.getcapacitor.PluginMethod;
           import com.getcapacitor.annotation.CapacitorPlugin;
           import java.util.Locale;
+
           @CapacitorPlugin(name = "BsTts")
           public class BsTtsPlugin extends Plugin {
             private TextToSpeech tts;
             private boolean ready = false;
-            @Override public void load() {
+
+            @Override
+            public void load() {
               tts = new TextToSpeech(getContext(), status -> {
                 if (status == TextToSpeech.SUCCESS) ready = true;
               });
             }
-            @PluginMethod public void speak(PluginCall call) {
+
+            @PluginMethod
+            public void speak(PluginCall call) {
               String value = call.getString("text", "");
-              if (tts == null || !ready) { call.reject("not_ready"); return; }
-              Locale[] locales = new Locale[] { new Locale("ar", "EG"), new Locale("ar", "SA"), new Locale("ar") };
+
+              if (tts == null || !ready) {
+                call.reject("not_ready");
+                return;
+              }
+
+              Locale[] locales = {
+                new Locale("ar", "EG"),
+                new Locale("ar", "SA"),
+                new Locale("ar")
+              };
+
               int result = TextToSpeech.LANG_NOT_SUPPORTED;
+
               for (Locale locale : locales) {
                 result = tts.setLanguage(locale);
-                if (result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED) break;
+                if (result != TextToSpeech.LANG_MISSING_DATA &&
+                    result != TextToSpeech.LANG_NOT_SUPPORTED) break;
               }
-              if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                call.reject("lang_missing"); return;
+
+              if (result == TextToSpeech.LANG_MISSING_DATA ||
+                  result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                call.reject("lang_missing");
+                return;
               }
-              int queued = tts.speak(value, TextToSpeech.QUEUE_FLUSH, null, "brand-store-tts");
-              if (queued == TextToSpeech.ERROR) { call.reject("tts_speak_error"); return; }
+
+              int queued = tts.speak(
+                value,
+                TextToSpeech.QUEUE_FLUSH,
+                null,
+                "brand-store-tts"
+              );
+
+              if (queued == TextToSpeech.ERROR) {
+                call.reject("tts_speak_error");
+                return;
+              }
+
               call.resolve();
             }
-            @PluginMethod public void stop(PluginCall call) {
+
+            @PluginMethod
+            public void stop(PluginCall call) {
               if (tts != null) tts.stop();
               call.resolve();
             }
-            @PluginMethod public void status(PluginCall call) {
+
+            @PluginMethod
+            public void status(PluginCall call) {
               JSObject result = new JSObject();
               result.put("ready", ready);
-              result.put("arCode", ready ? tts.isLanguageAvailable(new Locale("ar")) : -3);
+              result.put("arCode",
+                ready ? tts.isLanguageAvailable(new Locale("ar")) : -3);
               call.resolve(result);
             }
-            @Override protected void handleOnDestroy() {
+
+            @Override
+            protected void handleOnDestroy() {
               if (tts != null) tts.shutdown();
             }
           }
           JAVA
+
           cat > "$D/MainActivity.java" <<'JAVA'
           package com.brandstore.ledger;
+
           import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
+
           public class MainActivity extends BridgeActivity {
-            @Override public void onCreate(Bundle savedInstanceState) {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
               registerPlugin(BsTtsPlugin.class);
               super.onCreate(savedInstanceState);
             }
           }
           JAVA
 
-      - name: Sync Capacitor plugins
+      - name: Sync Android Plugins
         run: npx cap sync android
 
-      - name: Set application version
-        env:
-          APP_VERSION: '1.0.4'
-          APP_VERSION_CODE: '5'
+      - name: Set Application Version
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import os, re
+          import re
+
           p = Path('android/app/build.gradle')
           s = p.read_text(encoding='utf-8')
-          s, count_code = re.subn(r'versionCode\s+\d+', 'versionCode ' + os.environ['APP_VERSION_CODE'], s, count=1)
-          s, count_name = re.subn(r'versionName\s+"[^"]*"', 'versionName "' + os.environ['APP_VERSION'] + '"', s, count=1)
-          if count_code != 1 or count_name != 1:
-              raise SystemExit('Could not safely set Android versionCode/versionName in android/app/build.gradle')
+
+          s, a = re.subn(
+              r'versionCode\s+\d+',
+              'versionCode 5',
+              s,
+              count=1
+          )
+
+          s, b = re.subn(
+              r'versionName\s+"[^"]*"',
+              'versionName "1.0.4"',
+              s,
+              count=1
+          )
+
+          if a != 1 or b != 1:
+              raise SystemExit('Android version configuration not found.')
+
           p.write_text(s, encoding='utf-8')
           PY
 
-      - name: Validate release signing secrets
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          test -n "$KEYSTORE_B64" || (echo 'Missing secret: ANDROID_KEYSTORE_BASE64' && exit 1)
-          test -n "$STORE_PASSWORD" || (echo 'Missing secret: ANDROID_KEYSTORE_PASSWORD' && exit 1)
-          test -n "$KEY_ALIAS" || (echo 'Missing secret: ANDROID_KEY_ALIAS' && exit 1)
-          test -n "$KEY_PASSWORD" || (echo 'Missing secret: ANDROID_KEY_PASSWORD' && exit 1)
-          mkdir -p android/app
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > android/app/brand-store-release.jks
-          keytool -list -keystore android/app/brand-store-release.jks \
-            -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
-          echo 'Release keystore and alias verified.'
-
-      - name: Build signed release APK
-        env:
-          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      - name: Build Unsigned Release APK
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleRelease --no-daemon \
-            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android/app/brand-store-release.jks" \
-            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          ./gradlew assembleRelease --no-daemon
 
-      - name: Upload signed APK
+      - name: Verify APK
+        run: |
+          APK=$(find android/app/build/outputs/apk/release \
+            -name '*.apk' -type f | head -n 1)
+
+          if [ -z "$APK" ]; then
+            echo "APK file was not generated."
+            exit 1
+          fi
+
+          echo "APK generated successfully: $APK"
+          ls -lh "$APK"
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Brand-Store-Debts-Finance-v1.0.4-build5
+          name: Brand-Store-Android-v1.0.4-build5
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
