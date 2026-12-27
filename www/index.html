@@ -825,6 +825,10 @@
     .sections-fab:active{transform:scale(.92)}.sections-fab .ic{filter:drop-shadow(0 1px 1px rgba(255,255,255,.5))}
     .sections-fab[data-size="small"]{width:52px;height:52px;border-radius:18px}.sections-fab[data-size="large"]{width:72px;height:72px;border-radius:25px}
     .sections-fab{position:relative;inset:auto;left:auto;right:auto;top:auto;bottom:auto;transform:none!important;flex:none}
+    .add-debt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .add-debt-head h2{margin:0;flex:1}
+    .add-debt-close{flex:0 0 38px;width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2,rgba(128,128,128,.14));color:var(--text);font-size:27px;line-height:1;display:grid;place-items:center;cursor:pointer}
+    .add-debt-close:active{transform:scale(.94)}
     .sections-menu-backdrop{position:fixed;inset:0;z-index:89;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
     .sections-menu{--menu-color:#d99a25;--menu-alpha:.88;--menu-blur:18px;--menu-scale:1;position:fixed;z-index:90;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translateX(-50%) scale(var(--menu-scale));transform-origin:bottom center;width:min(520px,calc(100vw - 28px));padding:15px;border-radius:25px;border:1px solid color-mix(in srgb,var(--menu-color) 58%,white 12%);background:color-mix(in srgb,var(--menu-color) 9%,rgba(17,14,10,var(--menu-alpha)));backdrop-filter:blur(var(--menu-blur));-webkit-backdrop-filter:blur(var(--menu-blur));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.4),0 18px 45px rgba(0,0,0,.58);animation:sectionsRise .24s cubic-bezier(.2,.8,.2,1) both}
     .sections-menu[data-style="luxury"]{background:linear-gradient(145deg,rgba(48,35,13,var(--menu-alpha)),rgba(12,10,7,var(--menu-alpha)));border-color:rgba(255,211,111,.72)}.sections-menu[data-style="compact"]{width:min(390px,calc(100vw - 34px));padding:10px;border-radius:19px}
@@ -950,8 +954,8 @@
 
     <!-- تبويب إضافة دين جديد -->
     <section id="tabAdd" class="container hidden">
-      <div class="panel">
-        <h2>إضافة عملية آجل / دين جديد</h2>
+      <div class="panel add-debt-panel">
+        <div class="add-debt-head"><h2>إضافة عملية آجل / دين جديد</h2><button type="button" class="add-debt-close" id="closeAddDebtBtn" aria-label="إغلاق إضافة الدين" title="إغلاق">×</button></div>
         <form id="addDebtForm">
           <div class="form-group"><label>نوع الدين</label><select id="debtDir" class="input"><option value="in">ليا — عند عميل</option><option value="out">عليا — لمورد أو جهة</option></select></div>
           <div class="form-group">
@@ -1268,7 +1272,7 @@
     </div>
     <div id="sectionsMenuBackdrop" class="sections-menu-backdrop hidden"></div>
     <nav id="sectionsMenu" class="sections-menu hidden" aria-label="أقسام البرنامج">
-      <div class="sections-menu-brand"><img src="assets/brand-store-logo.png" alt="شعار براند ستور"><strong>براند ستور</strong></div>
+      <div class="sections-menu-brand"><img id="sectionsMenuLogo" src="assets/brand-store-logo.png" alt="شعار براند ستور"><strong id="sectionsMenuBrandName">براند ستور</strong></div>
       <div class="sections-menu-head"><strong>أقسام البرنامج</strong><button type="button" id="closeSectionsMenu" class="sections-menu-close" aria-label="إغلاق">×</button></div>
       <div class="sections-menu-grid">
         <button type="button" class="section-link active" data-tab="tabHome"><span data-ic="home" data-s="24"></span><b>الرئيسية</b></button>
@@ -1490,15 +1494,14 @@
       const initials = (state.branding.name || 'BS').trim().slice(0, 2);
       const authLogo = document.getElementById('authLogoBox');
       const headLogo = document.getElementById('headerLogoBox');
-
-      if (state.branding.logoDataUrl) {
-        authLogo.innerHTML = `<img src="${state.branding.logoDataUrl}" alt="Logo" />`;
-        headLogo.innerHTML = `<img src="${state.branding.logoDataUrl}" alt="Logo" />`;
-      } else {
-        const defaultLogo = '<img src="assets/brand-store-logo.png" alt="شعار براند ستور" />';
-        authLogo.innerHTML = defaultLogo;
-        headLogo.innerHTML = defaultLogo;
-      }
+      const menuLogo = document.getElementById('sectionsMenuLogo');
+      const menuBrandName = document.getElementById('sectionsMenuBrandName');
+      const logoSrc = state.branding.logoDataUrl || 'assets/brand-store-logo.png';
+      const logoHtml = `<img src="${logoSrc}" alt="شعار براند ستور" />`;
+      authLogo.innerHTML = logoHtml;
+      headLogo.innerHTML = logoHtml;
+      if (menuLogo) menuLogo.src = logoSrc;
+      if (menuBrandName) menuBrandName.textContent = state.branding.name || 'براند ستور';
 
       document.querySelectorAll('[data-mode]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.mode === state.appearance.theme);
@@ -2314,41 +2317,59 @@
     }
     function webSpeak(text) {
       try {
-        if (!window.speechSynthesis) return;
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { showToast('خدمة تحويل النص إلى صوت غير متاحة على الجهاز'); return; }
+        const synth = window.speechSynthesis;
         const go = () => {
-          speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          const v = speechSynthesis.getVoices().find(x => /^ar/i.test(x.lang));
-          if (v) u.voice = v;
-          u.lang = (v && v.lang) || 'ar-SA';
-          u.volume = 1; u.rate = 1;
-          speechSynthesis.speak(u);
-          try { speechSynthesis.resume(); } catch (e) {}
+          try {
+            synth.cancel();
+            const u = new SpeechSynthesisUtterance(String(text));
+            const voices = synth.getVoices ? synth.getVoices() : [];
+            const v = voices.find(x => /^ar([-_]|$)/i.test(x.lang)) || voices.find(x => /arab/i.test(x.name));
+            if (v) u.voice = v;
+            u.lang = (v && v.lang) || 'ar-EG';
+            u.volume = 1; u.rate = 0.92; u.pitch = 1;
+            u.onerror = () => showToast('تعذر تشغيل الصوت. راجع محرك تحويل النص إلى كلام في إعدادات الهاتف');
+            synth.speak(u);
+            setTimeout(() => { try { if (synth.paused) synth.resume(); } catch(e) {} }, 250);
+          } catch(e) { showToast('تعذر تشغيل الرد الصوتي'); }
         };
-        if (speechSynthesis.getVoices().length) go();
+        if (synth.getVoices && synth.getVoices().length) go();
         else {
           let done = false;
-          const f = () => { if (!done) { done = true; go(); } };
-          speechSynthesis.onvoiceschanged = f;
-          setTimeout(f, 700);
+          const run = () => { if (done) return; done = true; synth.removeEventListener && synth.removeEventListener('voiceschanged', run); go(); };
+          if (synth.addEventListener) synth.addEventListener('voiceschanged', run, { once: true });
+          setTimeout(run, 1200);
         }
-      } catch (e) {}
+      } catch (e) { showToast('تعذر تشغيل الصوت'); }
     }
-    function speak(text, force) {
-      text = String(text || '');
+    async function waitForNativeTts(plugin) {
+      for (let i = 0; i < 20; i++) {
+        try { const st = await plugin.status(); if (st && st.ready) return true; } catch(e) {}
+        await new Promise(resolve => setTimeout(resolve, 200));
+      }
+      return false;
+    }
+    async function speak(text, force) {
+      text = String(text || '').trim();
       if (!text || (!force && !voiceCfg().reply)) return;
       const PL = (window.Capacitor && window.Capacitor.Plugins) || {};
       if (PL.BsTts) {
-        Promise.resolve(PL.BsTts.speak({ text, lang: 'ar' })).catch(e => {
-          showToast(String(e && (e.message || e)).includes('lang') ? 'الصوت العربي مش متحمّل على الموبايل (إعدادات الموبايل > تحويل النص إلى كلام)' : 'تعذر النطق');
+        try {
+          const ready = await waitForNativeTts(PL.BsTts);
+          if (!ready) throw new Error('tts_not_ready');
+          await PL.BsTts.speak({ text, lang: 'ar-EG' });
+          return;
+        } catch (e) {
+          console.warn('Native TTS failed; using web speech', e);
           webSpeak(text);
-        });
-        return;
+          return;
+        }
       }
       if (PL.TextToSpeech) {
-        try { PL.TextToSpeech.stop(); } catch (e) {}
-        Promise.resolve(PL.TextToSpeech.speak({ text, lang: 'ar-SA', rate: 1.0, pitch: 1.0, volume: 1.0 })).catch(() => webSpeak(text));
-      } else webSpeak(text);
+        try { if (PL.TextToSpeech.stop) await PL.TextToSpeech.stop(); await PL.TextToSpeech.speak({ text, lang: 'ar-SA', rate: 0.92, pitch: 1.0, volume: 1.0 }); return; }
+        catch (e) { console.warn('TextToSpeech plugin failed', e); }
+      }
+      webSpeak(text);
     }
     window.speak = speak;
     function bestAlt(alts) {
@@ -3000,6 +3021,11 @@
           document.getElementById('debtDueDate').value = localToday();
         }
       });
+    });
+
+    // إغلاق شاشة إضافة الدين والعودة للرئيسية دون حفظ
+    document.getElementById('closeAddDebtBtn').addEventListener('click', () => {
+      document.querySelector('.section-link[data-tab="tabHome"]')?.click();
     });
 
     // إضافة دين جديد
