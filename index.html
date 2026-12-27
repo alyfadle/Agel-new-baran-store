@@ -821,10 +821,10 @@
     .sections-fab[data-position="bottom-right"]{bottom:calc(18px + env(safe-area-inset-bottom));right:18px}.sections-fab[data-position="bottom-left"]{bottom:calc(18px + env(safe-area-inset-bottom));left:18px}
     .sections-fab[data-position="top-center"]{top:calc(18px + env(safe-area-inset-top));left:50%;transform:translateX(-50%)}.sections-fab[data-position="top-right"]{top:calc(18px + env(safe-area-inset-top));right:18px}.sections-fab[data-position="top-left"]{top:calc(18px + env(safe-area-inset-top));left:18px}
     .sections-menu-backdrop{position:fixed;inset:0;z-index:89;background:rgba(0,0,0,.32);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-    .sections-menu{--menu-color:#d99a25;--menu-alpha:.88;--menu-blur:18px;position:fixed;z-index:90;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 145px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;padding:12px 13px 14px;border-radius:25px;border:1px solid color-mix(in srgb,var(--menu-color) 58%,white 12%);background:rgba(17,14,10,var(--menu-alpha));background:color-mix(in srgb,var(--menu-color) 9%,rgba(17,14,10,var(--menu-alpha)));backdrop-filter:blur(var(--menu-blur));-webkit-backdrop-filter:blur(var(--menu-blur));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.4),0 18px 45px rgba(0,0,0,.58);animation:sectionsPop .22s cubic-bezier(.2,.8,.2,1) both;scrollbar-width:thin}
-    .sections-menu[data-position^="top"]{top:calc(82px + env(safe-area-inset-top));bottom:auto;max-height:calc(100dvh - 145px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}.sections-menu[data-style="luxury"]{background:linear-gradient(145deg,rgba(48,35,13,var(--menu-alpha)),rgba(12,10,7,var(--menu-alpha)));border-color:rgba(255,211,111,.72)}.sections-menu[data-style="compact"]{width:min(390px,calc(100vw - 34px));padding:10px;border-radius:19px}
+    .sections-menu{--menu-color:#d99a25;--menu-alpha:.88;--menu-blur:18px;position:fixed;z-index:90;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100vw - 28px));max-height:calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;padding:12px 13px 14px;border-radius:25px;border:1px solid color-mix(in srgb,var(--menu-color) 58%,white 12%);background:rgba(17,14,10,var(--menu-alpha));background:color-mix(in srgb,var(--menu-color) 9%,rgba(17,14,10,var(--menu-alpha)));backdrop-filter:blur(var(--menu-blur));-webkit-backdrop-filter:blur(var(--menu-blur));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.4),0 18px 45px rgba(0,0,0,.58);animation:sectionsPop .22s cubic-bezier(.2,.8,.2,1) both;scrollbar-width:thin}
+    .sections-menu[data-position^="top"]{top:calc(82px + env(safe-area-inset-top));bottom:auto;max-height:calc(100dvh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}.sections-menu[data-style="luxury"]{background:linear-gradient(145deg,rgba(48,35,13,var(--menu-alpha)),rgba(12,10,7,var(--menu-alpha)));border-color:rgba(255,211,111,.72)}.sections-menu[data-style="compact"]{width:min(390px,calc(100vw - 34px));padding:10px;border-radius:19px}
     .sections-menu-head{position:sticky;top:-12px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-12px -2px 10px;padding:10px 2px 9px;color:#f8dfaa;font-size:15px;background:linear-gradient(180deg,rgba(20,16,11,.98),rgba(20,16,11,.88));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,220,150,.14)}.sections-menu-close{flex:0 0 38px;width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;font-size:26px;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25);touch-action:manipulation}
-    .sections-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.section-link{min-width:0;min-height:82px;border:1px solid rgba(239,199,119,.28);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(0,0,0,.22));color:#eee0bd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 12px rgba(0,0,0,.22);cursor:pointer;transition:transform .16s,border-color .16s,background .16s}.section-link:active{transform:scale(.96)}.section-link.active{border-color:var(--menu-color,#e2ad43);background:linear-gradient(145deg,rgba(240,180,64,.3),rgba(91,54,10,.42));color:#ffe09a;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(240,180,64,.15),0 7px 16px rgba(0,0,0,.3)}.section-link .ic{filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}.section-link b{font-size:11px;font-weight:800;text-align:center;line-height:1.35}
+    .sections-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.sections-menu[data-layout="list"] .sections-menu-grid{grid-template-columns:1fr;gap:7px}.sections-menu[data-layout="list"] .section-link{min-height:54px;flex-direction:row;justify-content:flex-start;padding:8px 14px;text-align:right}.sections-menu[data-layout="list"] .section-link b{flex:1;text-align:right}.section-link{min-width:0;min-height:82px;border:1px solid rgba(239,199,119,.28);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(0,0,0,.22));color:#eee0bd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 5px 12px rgba(0,0,0,.22);cursor:pointer;transition:transform .16s,border-color .16s,background .16s}.section-link:active{transform:scale(.96)}.section-link.active{border-color:var(--menu-color,#e2ad43);background:linear-gradient(145deg,rgba(240,180,64,.3),rgba(91,54,10,.42));color:#ffe09a;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(240,180,64,.15),0 7px 16px rgba(0,0,0,.3)}.section-link .ic{filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}.section-link b{font-size:11px;font-weight:800;text-align:center;line-height:1.35}
     @keyframes sectionsPop{from{opacity:0;transform:translate(-50%,12px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
     .nav-custom-panel .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nav-custom-panel input[type=color]{height:44px;padding:5px}.nav-custom-panel input[type=range]{accent-color:var(--accent)}
     @media(max-width:380px){.sections-menu-grid{gap:7px}.section-link{min-height:74px;border-radius:14px}.sections-menu{padding:11px}.sections-fab{width:56px;height:56px}}
@@ -1157,6 +1157,7 @@
           <div class="form-group"><label for="navMenuOpacity">شفافية الخلفية: <b id="navMenuOpacityValue">88%</b></label><input id="navMenuOpacity" type="range" min="45" max="98" value="88" class="input" /></div>
           <div class="form-group"><label for="navMenuBlur">قوة البلور: <b id="navMenuBlurValue">18</b></label><input id="navMenuBlur" type="range" min="0" max="30" value="18" class="input" /></div>
           <div class="form-group"><label for="navMenuSize">حجم الزر</label><select id="navMenuSize" class="input"><option value="small">صغير</option><option value="normal">متوسط</option><option value="large">كبير</option></select></div>
+          <div class="form-group"><label for="navMenuLayout">تخطيط قائمة الأقسام</label><select id="navMenuLayout" class="input"><option value="grid">شبكة بطاقات</option><option value="list">قائمة رأسية</option></select></div>
         </div>
         <button type="button" id="saveNavMenuBtn" class="btn btn-primary" style="width:100%">حفظ شكل قائمة الأقسام</button>
       </div>
@@ -1288,7 +1289,7 @@
         shape: 'round',
         depth: 'mid',
         anim: 'off',
-        navMenu: { style: 'glass', color: '#d99a25', opacity: 88, blur: 18, position: 'bottom-center', size: 'normal' }
+        navMenu: { style: 'glass', color: '#d99a25', opacity: 88, blur: 18, position: 'bottom-center', size: 'normal', layout: 'grid' }
       },
       security: {
         username: 'admin',
@@ -2912,20 +2913,20 @@
     });
 
     function navMenuConfig(){
-      const d={style:'glass',color:'#d99a25',opacity:88,blur:18,position:'bottom-center',size:'normal'};
+      const d={style:'glass',color:'#d99a25',opacity:88,blur:18,position:'bottom-center',size:'normal',layout:'grid'};
       return {...d,...(state.appearance.navMenu||{})};
     }
     function applyNavMenu(){
       const c=navMenuConfig(),fab=document.getElementById('sectionsFab'),menu=document.getElementById('sectionsMenu');
       if(!fab||!menu)return;
       fab.dataset.position=c.position;fab.dataset.size=c.size;fab.style.setProperty('--fab-color',c.color);
-      menu.dataset.position=c.position;menu.dataset.style=c.style;
+      menu.dataset.position=c.position;menu.dataset.style=c.style;menu.dataset.layout=c.layout||'grid';
       menu.style.setProperty('--menu-color',c.color);
       menu.style.setProperty('--menu-alpha',String(Math.max(45,Math.min(98,Number(c.opacity)||88))/100));
       menu.style.setProperty('--menu-blur',(Math.max(0,Math.min(30,Number(c.blur)||0)))+'px');
       const colorInput=document.getElementById('navMenuColor');if(colorInput)colorInput.value=c.color;
       const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=String(v)};
-      set('navMenuStyle',c.style);set('navMenuPosition',c.position);set('navMenuOpacity',c.opacity);set('navMenuBlur',c.blur);set('navMenuSize',c.size);
+      set('navMenuStyle',c.style);set('navMenuPosition',c.position);set('navMenuOpacity',c.opacity);set('navMenuBlur',c.blur);set('navMenuSize',c.size);set('navMenuLayout',c.layout||'grid');
       const ov=document.getElementById('navMenuOpacityValue'),bv=document.getElementById('navMenuBlurValue');if(ov)ov.textContent=c.opacity+'%';if(bv)bv.textContent=c.blur;
     }
     function closeSectionsMenu(){
@@ -3279,15 +3280,15 @@
     document.getElementById('closeSectionsMenu').addEventListener('click',closeSectionsMenu);
     document.getElementById('sectionsMenuBackdrop').addEventListener('click',closeSectionsMenu);
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSectionsMenu()});
-    ['navMenuStyle','navMenuPosition','navMenuColor','navMenuOpacity','navMenuBlur','navMenuSize'].forEach(id=>{
+    ['navMenuStyle','navMenuPosition','navMenuColor','navMenuOpacity','navMenuBlur','navMenuSize','navMenuLayout'].forEach(id=>{
       const el=document.getElementById(id);if(!el)return;
       el.addEventListener('input',()=>{
-        const c=navMenuConfig();c.style=document.getElementById('navMenuStyle').value;c.position=document.getElementById('navMenuPosition').value;c.color=document.getElementById('navMenuColor').value;c.opacity=Number(document.getElementById('navMenuOpacity').value);c.blur=Number(document.getElementById('navMenuBlur').value);c.size=document.getElementById('navMenuSize').value;
+        const c=navMenuConfig();c.style=document.getElementById('navMenuStyle').value;c.position=document.getElementById('navMenuPosition').value;c.color=document.getElementById('navMenuColor').value;c.opacity=Number(document.getElementById('navMenuOpacity').value);c.blur=Number(document.getElementById('navMenuBlur').value);c.size=document.getElementById('navMenuSize').value;c.layout=document.getElementById('navMenuLayout').value;
         state.appearance.navMenu=c;applyNavMenu();
       });
     });
     document.getElementById('saveNavMenuBtn').addEventListener('click',()=>{
-      const c=navMenuConfig();c.style=document.getElementById('navMenuStyle').value;c.position=document.getElementById('navMenuPosition').value;c.color=document.getElementById('navMenuColor').value;c.opacity=Number(document.getElementById('navMenuOpacity').value);c.blur=Number(document.getElementById('navMenuBlur').value);c.size=document.getElementById('navMenuSize').value;
+      const c=navMenuConfig();c.style=document.getElementById('navMenuStyle').value;c.position=document.getElementById('navMenuPosition').value;c.color=document.getElementById('navMenuColor').value;c.opacity=Number(document.getElementById('navMenuOpacity').value);c.blur=Number(document.getElementById('navMenuBlur').value);c.size=document.getElementById('navMenuSize').value;c.layout=document.getElementById('navMenuLayout').value;
       state.appearance.navMenu=c;saveState();applyNavMenu();showToast('تم حفظ شكل قائمة الأقسام');
     });
     document.getElementById('micFab').addEventListener('click', openVoice);
