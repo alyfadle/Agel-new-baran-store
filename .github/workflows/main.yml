@@ -1,3 +1,4 @@
+
 name: Brand Store Android Release
 
 on:
@@ -10,6 +11,7 @@ on:
       - 'index.html'
       - 'www/**'
       - 'package.json'
+      - 'package-lock.json'
       - 'capacitor.config.json'
       - 'scripts/**'
       - 'assets/**'
@@ -28,6 +30,7 @@ jobs:
   build:
     name: Build signed Brand Store APK
     runs-on: ubuntu-latest
+    environment: production
     timeout-minutes: 30
 
     steps:
@@ -38,6 +41,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -48,10 +52,17 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html www/index.html
+          if [ -f index.html ]; then
+            cp index.html www/index.html
+          fi
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
 
       - name: Verify web application
         run: npm run build
@@ -76,25 +87,35 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+
           p = Path('android/app/src/main/AndroidManifest.xml')
           s = p.read_text(encoding='utf-8')
+
           permissions = [
               'android.permission.USE_BIOMETRIC',
               'android.permission.READ_CONTACTS',
               'android.permission.RECORD_AUDIO',
           ]
+
           additions = ''.join(
               f'<uses-permission android:name="{name}" />'
               for name in permissions
               if f'android:name="{name}"' not in s
           )
-          queries = ('<queries><intent><action android:name="android.speech.RecognitionService" />'
-                     '</intent><intent><action android:name="android.intent.action.TTS_SERVICE" />'
-                     '</intent></queries>')
+
+          queries = (
+              '<queries>'
+              '<intent><action android:name="android.speech.RecognitionService" /></intent>'
+              '<intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>'
+              '</queries>'
+          )
+
           if '<queries>' not in s:
               additions += queries
+
           if additions:
               s = s.replace('</manifest>', additions + '</manifest>')
+
           p.write_text(s, encoding='utf-8')
           PY
 
@@ -102,8 +123,10 @@ jobs:
         run: |
           D=android/app/src/main/java/com/brandstore/ledger
           mkdir -p "$D"
+
           cat > "$D/BsTtsPlugin.java" <<'JAVA'
           package com.brandstore.ledger;
+
           import android.speech.tts.TextToSpeech;
           import com.getcapacitor.JSObject;
           import com.getcapacitor.Plugin;
@@ -111,46 +134,70 @@ jobs:
           import com.getcapacitor.PluginMethod;
           import com.getcapacitor.annotation.CapacitorPlugin;
           import java.util.Locale;
+
           @CapacitorPlugin(name = "BsTts")
           public class BsTtsPlugin extends Plugin {
             private TextToSpeech tts;
             private boolean ready = false;
-            @Override public void load() {
+
+            @Override
+            public void load() {
               tts = new TextToSpeech(getContext(), status -> {
                 if (status == TextToSpeech.SUCCESS) ready = true;
               });
             }
-            @PluginMethod public void speak(PluginCall call) {
+
+            @PluginMethod
+            public void speak(PluginCall call) {
               String value = call.getString("text", "");
-              if (tts == null || !ready) { call.reject("not_ready"); return; }
-              int result = tts.setLanguage(new Locale("ar"));
-              if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                call.reject("lang_missing"); return;
+
+              if (tts == null || !ready) {
+                call.reject("not_ready");
+                return;
               }
+
+              int result = tts.setLanguage(new Locale("ar"));
+
+              if (result == TextToSpeech.LANG_MISSING_DATA ||
+                  result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                call.reject("lang_missing");
+                return;
+              }
+
               tts.speak(value, TextToSpeech.QUEUE_FLUSH, null, "brand-store-tts");
               call.resolve();
             }
-            @PluginMethod public void stop(PluginCall call) {
+
+            @PluginMethod
+            public void stop(PluginCall call) {
               if (tts != null) tts.stop();
               call.resolve();
             }
-            @PluginMethod public void status(PluginCall call) {
+
+            @PluginMethod
+            public void status(PluginCall call) {
               JSObject result = new JSObject();
               result.put("ready", ready);
               result.put("arCode", ready ? tts.isLanguageAvailable(new Locale("ar")) : -3);
               call.resolve(result);
             }
-            @Override protected void handleOnDestroy() {
+
+            @Override
+            protected void handleOnDestroy() {
               if (tts != null) tts.shutdown();
             }
           }
           JAVA
+
           cat > "$D/MainActivity.java" <<'JAVA'
           package com.brandstore.ledger;
+
           import android.os.Bundle;
           import com.getcapacitor.BridgeActivity;
+
           public class MainActivity extends BridgeActivity {
-            @Override public void onCreate(Bundle savedInstanceState) {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
               registerPlugin(BsTtsPlugin.class);
               super.onCreate(savedInstanceState);
             }
@@ -167,13 +214,29 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import os, re
+          import os
+          import re
+
           p = Path('android/app/build.gradle')
           s = p.read_text(encoding='utf-8')
-          s, count_code = re.subn(r'versionCode\s+\d+', 'versionCode ' + os.environ['APP_VERSION_CODE'], s, count=1)
-          s, count_name = re.subn(r'versionName\s+"[^"]*"', 'versionName "' + os.environ['APP_VERSION'] + '"', s, count=1)
+
+          s, count_code = re.subn(
+              r'versionCode\s+\d+',
+              'versionCode ' + os.environ['APP_VERSION_CODE'],
+              s, count=1
+          )
+
+          s, count_name = re.subn(
+              r'versionName\s+"[^"]*"',
+              'versionName "' + os.environ['APP_VERSION'] + '"',
+              s, count=1
+          )
+
           if count_code != 1 or count_name != 1:
-              raise SystemExit('Could not safely set Android versionCode/versionName in android/app/build.gradle')
+              raise SystemExit(
+                  'Could not safely set Android versionCode/versionName'
+              )
+
           p.write_text(s, encoding='utf-8')
           PY
 
@@ -184,14 +247,36 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          test -n "$KEYSTORE_B64" || (echo 'Missing secret: ANDROID_KEYSTORE_BASE64' && exit 1)
-          test -n "$STORE_PASSWORD" || (echo 'Missing secret: ANDROID_KEYSTORE_PASSWORD' && exit 1)
-          test -n "$KEY_ALIAS" || (echo 'Missing secret: ANDROID_KEY_ALIAS' && exit 1)
-          test -n "$KEY_PASSWORD" || (echo 'Missing secret: ANDROID_KEY_PASSWORD' && exit 1)
+          test -n "$KEYSTORE_B64" || {
+            echo 'Missing Environment secret: ANDROID_KEYSTORE_BASE64'
+            exit 1
+          }
+
+          test -n "$STORE_PASSWORD" || {
+            echo 'Missing Environment secret: ANDROID_KEYSTORE_PASSWORD'
+            exit 1
+          }
+
+          test -n "$KEY_ALIAS" || {
+            echo 'Missing Environment secret: ANDROID_KEY_ALIAS'
+            exit 1
+          }
+
+          test -n "$KEY_PASSWORD" || {
+            echo 'Missing Environment secret: ANDROID_KEY_PASSWORD'
+            exit 1
+          }
+
           mkdir -p android/app
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > android/app/brand-store-release.jks
-          keytool -list -keystore android/app/brand-store-release.jks \
-            -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+
+          printf '%s' "$KEYSTORE_B64" |
+            base64 --decode > android/app/brand-store-release.jks
+
+          keytool -list \
+            -keystore android/app/brand-store-release.jks \
+            -storepass "$STORE_PASSWORD" \
+            -alias "$KEY_ALIAS" >/dev/null
+
           echo 'Release keystore and alias verified.'
 
       - name: Build signed release APK
@@ -202,11 +287,20 @@ jobs:
         run: |
           chmod +x android/gradlew
           cd android
+
           ./gradlew assembleRelease --no-daemon \
             -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android/app/brand-store-release.jks" \
             -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
+      - name: Verify APK signature
+        run: |
+          APK=$(find android/app/build/outputs/apk/release \
+            -name '*.apk' -print -quit)
+
+          test -n "$APK"
+          apksigner verify --verbose "$APK"
 
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
