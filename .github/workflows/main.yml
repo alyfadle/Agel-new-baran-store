@@ -12,54 +12,105 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build Agel APK
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Find Android Wrapper
+        id: android
+        shell: bash
+        run: |
+          WRAPPER=$(find . -type f -name gradlew \
+            -not -path '*/node_modules/*' \
+            -print -quit)
+
+          if [ -z "$WRAPPER" ]; then
+            echo "ERROR: No gradlew file found."
+            echo "Android Gradle Wrapper is missing from repository."
+            exit 1
+          fi
+
+          ANDROID_DIR=$(dirname "$WRAPPER")
+          PROPS="$ANDROID_DIR/gradle/wrapper/gradle-wrapper.properties"
+
+          if [ ! -f "$PROPS" ]; then
+            echo "ERROR: gradle-wrapper.properties not found."
+            exit 1
+          fi
+
+          VERSION=$(grep distributionUrl "$PROPS" | grep -oE 'gradle-[0-9]+\.[0-9]+' | head -1 | cut -d- -f2)
+
+          if [ -z "$VERSION" ]; then
+            echo "ERROR: Cannot detect Gradle version."
+            exit 1
+          fi
+
+          MAJOR=$(echo "$VERSION" | cut -d. -f1)
+          MINOR=$(echo "$VERSION" | cut -d. -f2)
+
+          if [ "$MAJOR" -gt 7 ] || { [ "$MAJOR" -eq 7 ] && [ "$MINOR" -ge 3 ]; }; then
+            JAVA=17
+          elif [ "$MAJOR" -ge 5 ]; then
+            JAVA=11
+          else
+            JAVA=8
+          fi
+
+          echo "dir=$ANDROID_DIR" >> "$GITHUB_OUTPUT"
+          echo "java=$JAVA" >> "$GITHUB_OUTPUT"
+
+          echo "Android directory: $ANDROID_DIR"
+          echo "Gradle version: $VERSION"
+          echo "Java version: $JAVA"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ steps.android.outputs.java }}
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Setup Java 8
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '8'
-
-      - name: Show Java and Gradle versions
-        run: |
-          java -version
-          find . -name gradle-wrapper.properties -print
-
       - name: Install dependencies
         run: npm install --no-package-lock
 
-      - name: Prepare web application
-        run: |
-          if node -e "process.exit(require('./package.json').scripts?.build ? 0 : 1)"; then
-            npm run build
-          fi
-
-      - name: Sync Android
-        run: |
-          if [ -d android ] && [ -f android/gradlew ]; then
-            npx cap sync android
-          fi
-
       - name: Build APK
+        shell: bash
         run: |
-          chmod +x android/gradlew
-          cd android
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ANDROID_DIR="${{ steps.android.outputs.dir }}"
+          chmod +x "$ANDROID_DIR/gradlew"
+
+          "$ANDROID_DIR/gradlew" \
+            -p "$ANDROID_DIR" \
+            assembleDebug \
+            --no-daemon \
+            --stacktrace
+
+      - name: Collect APK
+        shell: bash
+        run: |
+          mkdir -p release
+
+          find "${{ steps.android.outputs.dir }}" \
+            -type f \
+            -path '*/build/outputs/apk/debug/*.apk' \
+            -exec cp {} release/ \;
+
+          if [ -z "$(ls -A release)" ]; then
+            echo "ERROR: APK not generated."
+            exit 1
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Agel-Android-APK
-          path: android/**/build/outputs/apk/debug/*.apk
+          path: release/*.apk
           if-no-files-found: error
           retention-days: 30
