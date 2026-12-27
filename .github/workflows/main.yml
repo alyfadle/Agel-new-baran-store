@@ -11,7 +11,6 @@ on:
       - 'index.html'
       - 'www/**'
       - 'package.json'
-      - 'package-lock.json'
       - 'capacitor.config.json'
       - 'scripts/**'
       - 'assets/**'
@@ -41,7 +40,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -57,12 +55,7 @@ jobs:
           fi
 
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-          fi
+        run: npm install --no-audit --no-fund
 
       - name: Verify web application
         run: npm run build
@@ -80,6 +73,7 @@ jobs:
             echo 'ERROR: android-res folder is missing.'
             exit 1
           fi
+
           mkdir -p android/app/src/main/res
           cp -R android-res/. android/app/src/main/res/
 
@@ -143,7 +137,9 @@ jobs:
             @Override
             public void load() {
               tts = new TextToSpeech(getContext(), status -> {
-                if (status == TextToSpeech.SUCCESS) ready = true;
+                if (status == TextToSpeech.SUCCESS) {
+                  ready = true;
+                }
               });
             }
 
@@ -164,7 +160,13 @@ jobs:
                 return;
               }
 
-              tts.speak(value, TextToSpeech.QUEUE_FLUSH, null, "brand-store-tts");
+              tts.speak(
+                value,
+                TextToSpeech.QUEUE_FLUSH,
+                null,
+                "brand-store-tts"
+              );
+
               call.resolve();
             }
 
@@ -178,7 +180,10 @@ jobs:
             public void status(PluginCall call) {
               JSObject result = new JSObject();
               result.put("ready", ready);
-              result.put("arCode", ready ? tts.isLanguageAvailable(new Locale("ar")) : -3);
+              result.put(
+                "arCode",
+                ready ? tts.isLanguageAvailable(new Locale("ar")) : -3
+              );
               call.resolve(result);
             }
 
@@ -218,18 +223,24 @@ jobs:
           import re
 
           p = Path('android/app/build.gradle')
+
+          if not p.exists():
+              raise SystemExit('android/app/build.gradle not found')
+
           s = p.read_text(encoding='utf-8')
 
           s, count_code = re.subn(
               r'versionCode\s+\d+',
               'versionCode ' + os.environ['APP_VERSION_CODE'],
-              s, count=1
+              s,
+              count=1
           )
 
           s, count_name = re.subn(
               r'versionName\s+"[^"]*"',
               'versionName "' + os.environ['APP_VERSION'] + '"',
-              s, count=1
+              s,
+              count=1
           )
 
           if count_code != 1 or count_name != 1:
@@ -300,7 +311,10 @@ jobs:
             -name '*.apk' -print -quit)
 
           test -n "$APK"
+
           apksigner verify --verbose "$APK"
+
+          echo 'APK signature verified.'
 
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
